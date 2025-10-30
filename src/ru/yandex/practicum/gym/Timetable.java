@@ -23,13 +23,12 @@ public class Timetable {
         dayMap.get(time).add(trainingSession);
     }
 
-    public List<TrainingSession> getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
-        TreeMap<TimeOfDay, List<TrainingSession>> dayMap = timetable.get(dayOfWeek);
-        List<TrainingSession> result = new ArrayList<TrainingSession>();
-        for (TimeOfDay time : dayMap.navigableKeySet()) {
-            result.addAll(dayMap.get(time));
+    public TreeMap<TimeOfDay, List<TrainingSession>> getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
+        TreeMap<TimeOfDay, List<TrainingSession>> trainingsForDay = timetable.get(dayOfWeek);
+        if (trainingsForDay == null) {
+            return new TreeMap<>();
         }
-        return result;
+        return trainingsForDay;
     }
 
     public List<TrainingSession> getTrainingSessionsForDayAndTime(DayOfWeek dayOfWeek, TimeOfDay timeOfDay) {

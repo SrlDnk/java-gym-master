@@ -2,7 +2,8 @@ package ru.yandex.practicum.gym;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import java.util.List;
+
+import java.util.*;
 
 public class TimetableTest {
 
@@ -11,12 +12,25 @@ public class TimetableTest {
         Timetable timetable = new Timetable();
         Group group = new Group("Акробатика для детей", Age.CHILD, 60);
         Coach coach = new Coach("Васильев", "Николай", "Сергеевич");
-        TrainingSession session = new TrainingSession(group, coach, DayOfWeek.MONDAY, new TimeOfDay(13, 0));
+        TrainingSession session = new TrainingSession(
+                group,
+                coach,
+                DayOfWeek.MONDAY,
+                new TimeOfDay(13, 0)
+        );
 
         timetable.addNewTrainingSession(session);
 
-        Assertions.assertEquals(1, timetable.getTrainingSessionsForDay(DayOfWeek.MONDAY).size());
-        Assertions.assertTrue(timetable.getTrainingSessionsForDay(DayOfWeek.TUESDAY).isEmpty());
+        TreeMap<TimeOfDay, List<TrainingSession>> mondayMap = timetable.getTrainingSessionsForDay(DayOfWeek.MONDAY);
+        TreeMap<TimeOfDay, List<TrainingSession>> tuesdayMap = timetable.getTrainingSessionsForDay(DayOfWeek.TUESDAY);
+
+        List<TrainingSession> mondayList = new ArrayList<>();
+        for (List<TrainingSession> list : mondayMap.values()) {
+            mondayList.addAll(list);
+        }
+
+        Assertions.assertEquals(1, mondayList.size());
+        Assertions.assertTrue(tuesdayMap.isEmpty());
     }
 
     @Test
@@ -32,10 +46,16 @@ public class TimetableTest {
         timetable.addNewTrainingSession(s1);
         timetable.addNewTrainingSession(s2);
 
-        List<TrainingSession> thursday = timetable.getTrainingSessionsForDay(DayOfWeek.THURSDAY);
-        Assertions.assertEquals(2, thursday.size());
-        Assertions.assertEquals(s1, thursday.get(0));
-        Assertions.assertEquals(s2, thursday.get(1));
+        TreeMap<TimeOfDay, List<TrainingSession>> thursdayMap = timetable.getTrainingSessionsForDay(DayOfWeek.THURSDAY);
+
+        List<TrainingSession> thursdayList = new ArrayList<>();
+        for (List<TrainingSession> list : thursdayMap.values()) {
+            thursdayList.addAll(list);
+        }
+
+        Assertions.assertEquals(2, thursdayList.size());
+        Assertions.assertEquals(s1, thursdayList.get(0)); // 13:00
+        Assertions.assertEquals(s2, thursdayList.get(1)); // 20:00
     }
 
     @Test
@@ -47,8 +67,10 @@ public class TimetableTest {
         TrainingSession s1 = new TrainingSession(group, coach, DayOfWeek.MONDAY, new TimeOfDay(13, 0));
         timetable.addNewTrainingSession(s1);
 
-        Assertions.assertEquals(1, timetable.getTrainingSessionsForDayAndTime(DayOfWeek.MONDAY, new TimeOfDay(13, 0)).size());
-        Assertions.assertTrue(timetable.getTrainingSessionsForDayAndTime(DayOfWeek.MONDAY, new TimeOfDay(14, 0)).isEmpty());
+        Assertions.assertEquals(1,
+                timetable.getTrainingSessionsForDayAndTime(DayOfWeek.MONDAY, new TimeOfDay(13, 0)).size());
+        Assertions.assertTrue(
+                timetable.getTrainingSessionsForDayAndTime(DayOfWeek.MONDAY, new TimeOfDay(14, 0)).isEmpty());
     }
 
     @Test
